@@ -1,0 +1,9 @@
+[package]
+name = "docx-cli"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+quick-xml = "0.38.4"
+zip = { version = "6.0.0", default-features = false, features = ["deflate"] }
+memchr = "2.7.6"
