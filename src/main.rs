@@ -11,6 +11,8 @@ use zip::write::{SimpleFileOptions, ZipWriter};
 const DEFAULT_WORD_INDEX: usize = 1000;
 const DOC_XML_PATH: &str = "word/document.xml";
 
+mod test;
+
 fn main() {
     let mut exit_code = 0;
     if let Err(e) = real_main() {
@@ -907,40 +909,6 @@ fn make_bold_rpr(
     Ok(events)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn make_bold_rpr_inserts_b_when_only_bcs_present() {
-        let rpr = vec![
-            Event::Start(BytesStart::new("w:rPr").into_owned()),
-            Event::Empty(BytesStart::new("w:bCs").into_owned()),
-            Event::End(BytesEnd::new("w:rPr").into_owned()),
-        ];
-        let out = make_bold_rpr(Some(&rpr), Some(b"w")).unwrap();
-
-        let mut has_b = false;
-        let mut has_bcs = false;
-        for ev in &out {
-            match ev {
-                Event::Start(e) | Event::Empty(e) => {
-                    let name = e.name().as_ref().to_vec();
-                    let ln = local_name(&name);
-                    if ln == b"b" {
-                        has_b = true;
-                    } else if ln == b"bCs" {
-                        has_bcs = true;
-                    }
-                }
-                _ => {}
-            }
-        }
-
-        assert!(has_b);
-        assert!(has_bcs);
-    }
-}
 
 fn set_val_attr_to_one(tag: &mut BytesStart<'static>, wp_prefix: Option<&[u8]>) {
     let mut attrs: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
